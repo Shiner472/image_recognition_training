@@ -1,0 +1,7 @@
+path: D:/python/flask_api_demo/data
+train: train
+val: val
+
+names:
+  0: safe
+  1: sensitive

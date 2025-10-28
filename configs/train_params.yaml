@@ -1,0 +1,8 @@
+epochs: 50
+batch: 16
+img_size: 224
+optimizer: SGD
+lr0: 0.02
+project: "../models/yolo_sensitive_cls"
+name: "run1"
+exist_ok: True

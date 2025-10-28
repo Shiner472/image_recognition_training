@@ -1,0 +1,35 @@
+# =====================
+# 🔐 Python & Flask
+# =====================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.sqlite3
+.env
+venv/
+env/
+.venv/
+*.db
+
+# =====================
+# 🧠 Model & Dữ liệu
+# =====================
+# YOLO model weights
+models/
+runs/
+weights/
+*.pt
+*.onnx
+*.engine
+
+# Dataset (train/test/val)
+data/train/
+data/test/
+data/val/
+data/train_aug/
+data/train_aug_split/
+data/raw/
+uploads/
+datasets/

@@ -1,0 +1,5 @@
+Ảnh: 4a3a27ff6663d9dfbd1d802d45dbdf0a.jpg
+Kết quả dự đoán: safe (1.00)
+
+safe: 1.00
+sensitive: 0.00
