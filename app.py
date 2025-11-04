@@ -6,8 +6,10 @@ import requests
 import os
 import uuid
 import shutil
+from flask_cors import CORS 
 
 app = Flask(__name__)
+CORS(app)
 model = YOLO("models/yolo_sensitive_cls/run1/weights/best.pt")
 
 UPLOAD_DIR = "uploads"
@@ -18,6 +20,7 @@ os.makedirs(TRAIN_DIR, exist_ok=True)
 
 @app.route("/predict", methods=["POST"])
 def predict():
+    print("Received prediction request")
     img_paths = []
 
     # --- Trường hợp upload nhiều file ---
@@ -27,7 +30,10 @@ def predict():
             filename = f"{uuid.uuid4().hex}_{file.filename}"
             img_path = os.path.join(UPLOAD_DIR, filename)
             file.save(img_path)
-            img_paths.append(img_path)
+            img_paths.append({
+                "local_path": img_path,
+                "source_url": None  # không có URL gốc
+            })
 
     # --- Trường hợp gửi danh sách URL ---
     elif request.is_json and "urls" in request.json:
@@ -42,34 +48,50 @@ def predict():
                 filename = f"{uuid.uuid4().hex}.jpg"
                 img_path = os.path.join(UPLOAD_DIR, filename)
                 Image.open(BytesIO(response.content)).save(img_path)
-                img_paths.append(img_path)
+                img_paths.append({
+                    "local_path": img_path,
+                    "source_url": url  # lưu lại URL gốc
+                })
             except Exception as e:
                 img_paths.append({"error": f"Lỗi tải {url}: {str(e)}"})
 
     else:
         return jsonify({"error": "Không có ảnh được gửi."}), 400
 
+    print("Received image paths:", img_paths)
+
     # --- Dự đoán từng ảnh ---
     results_all = []
-    for path in img_paths:
-        if isinstance(path, dict):  # trường hợp lỗi khi tải ảnh từ URL
-            results_all.append(path)
+    for item in img_paths:
+        if isinstance(item, dict) and "error" in item:
+            results_all.append(item)
             continue
+
+        local_path = item["local_path"]
+        source_url = item.get("source_url")
+
         try:
-            results = model.predict(source=path, save=False, verbose=False)
+            results = model.predict(source=local_path, save=False, verbose=False)
             probs = results[0].probs.data.cpu().numpy()
             names = model.names
             pred = names[int(probs.argmax())]
             confidence = float(probs.max())
+
             results_all.append({
                 "prediction": pred,
                 "confidence": confidence,
-                "file_path": path
+                # ✅ Nếu có link gốc thì trả về link gốc, không dùng file_path
+                "image_url": source_url if source_url else f"/{local_path.replace(os.sep, '/')}"
             })
         except Exception as e:
-            results_all.append({"error": str(e), "file_path": path})
+            results_all.append({
+                "error": str(e),
+                "image_url": source_url if source_url else f"/{local_path.replace(os.sep, '/')}"
+            })
 
+    print("Prediction results:", results_all)
     return jsonify(results_all)
+
 
 
 

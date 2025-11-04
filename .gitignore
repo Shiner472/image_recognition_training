@@ -33,3 +33,5 @@ data/train_aug_split/
 data/raw/
 uploads/
 datasets/
+
+outputs/
