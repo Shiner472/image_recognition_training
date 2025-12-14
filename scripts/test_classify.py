@@ -1,4 +1,3 @@
-
 from ultralytics import YOLO
 from tkinter import Tk, filedialog
 from datetime import datetime
@@ -7,16 +6,23 @@ import os
 import shutil
 from PIL import Image, ImageEnhance
 import random
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # =============================
 # ⚙️ Cấu hình
 # =============================
-BASE_DIR = r"D:\python\flask_api_demo"
-MODEL_PATH = os.path.join(BASE_DIR, "models", "yolo_sensitive_cls", "run1", "weights", "best.pt")
+BASE_DIR = os.getenv("BASE_DIR")
+MODEL_PATH = os.path.join(
+    BASE_DIR, "models", "yolo_sensitive_cls", "run", "weights", "best.pt"
+)
 TRAIN_DIR = os.path.join(BASE_DIR, "data", "train")
 AUG_DIR = os.path.join(BASE_DIR, "data", "augmented")
 PREDICTION_DIR = os.path.join(BASE_DIR, "outputs", "predictions")
 os.makedirs(PREDICTION_DIR, exist_ok=True)
+
+
 # =============================
 # 🔄 Hàm augment cơ bản
 # =============================
@@ -34,6 +40,7 @@ def augment_image(image_path, save_dir):
     for suffix, im in enhancers:
         im.save(os.path.join(save_dir, f"{base_name}_{suffix}.jpg"))
 
+
 # =============================
 # 🧩 Main Script
 # =============================
@@ -43,8 +50,7 @@ def main():
 
     # Mở hộp thoại chọn ảnh
     img_path = filedialog.askopenfilename(
-        title="🖼️ Chọn ảnh để test",
-        filetypes=[("Image files", "*.jpg *.jpeg *.png")]
+        title="🖼️ Chọn ảnh để test", filetypes=[("Image files", "*.jpg *.jpeg *.png")]
     )
 
     if not img_path:
@@ -59,9 +65,9 @@ def main():
     probs = results[0].probs.data.cpu().numpy()
     names = model.names
 
-    print(f"\n🧠 Ảnh: {os.path.basename(img_path)}")
-    for i, name in names.items():
-        print(f"{name}: {probs[i]:.2f}")
+    # print(f"\n🧠 Ảnh: {os.path.basename(img_path)}")
+    # for i, name in names.items():
+    #     print(f"{name}: {probs[i]:.2f}")
 
     pred_idx = int(probs.argmax())
     pred_label = names[pred_idx]
@@ -69,7 +75,7 @@ def main():
 
     print(f"\n✅ Dự đoán cuối cùng: {pred_label} ({confidence:.2f})")
 
-     # =============================
+    # =============================
     # 🧾 Ghi kết quả ra file
     # =============================
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -86,12 +92,14 @@ def main():
     # ⚡ Xác nhận người dùng
     # =============================
     confirm = input("👉 Dự đoán đúng không? (y/n): ").strip().lower()
-    
+
     # ========== Nếu người dùng xác nhận đúng ==========
     if confirm == "y":
         # Trường hợp đúng nhưng confidence thấp
         if pred_label == "sensitive" and confidence < 0.7:
-            print(f"⚠️ Dù dự đoán đúng, nhưng độ tự tin thấp ({confidence:.2f}) → thêm lại để train.")
+            print(
+                f"⚠️ Dù dự đoán đúng, nhưng độ tự tin thấp ({confidence:.2f}) → thêm lại để train."
+            )
             target_dir = os.path.join(TRAIN_DIR, "sensitive")
             os.makedirs(target_dir, exist_ok=True)
             shutil.copy(img_path, target_dir)
@@ -118,6 +126,7 @@ def main():
     augment_image(img_path, target_dir)
 
     print(f"📁 Đã thêm và augment ảnh vào tập train: {target_path}")
+
 
 # =============================
 if __name__ == "__main__":

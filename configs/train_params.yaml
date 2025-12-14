@@ -4,5 +4,5 @@ img_size: 224
 optimizer: SGD
 lr0: 0.02
 project: "../models/yolo_sensitive_cls"
-name: "run1"
+name: "run"
 exist_ok: True
